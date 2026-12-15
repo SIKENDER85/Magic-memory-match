@@ -1,0 +1,47 @@
+:root{--bg1:#ffe29f;--bg2:#ffa99f;--fg:#3a2155;--card:#ffffff;--accent:#7b2ff7}
+@media (prefers-color-scheme:dark){:root{--bg1:#2a1a4a;--bg2:#10203a;--fg:#fff4e0;--card:#3b2a63;--accent:#ffb703}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;user-select:none;-webkit-user-select:none}
+#app{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:1.35rem;margin:6px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 14px;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+button:active{transform:translateY(2px);box-shadow:none}
+.tools{display:flex;gap:8px}
+.hint{text-align:center;font-weight:600;margin:14px 0}
+#levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#levels button{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.15rem;padding:4px;line-height:1.1}
+#levels small{font-size:.6rem;letter-spacing:-1px}
+#levels button.locked{opacity:.4}
+.bar{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-weight:700}
+#board{display:grid;gap:10px;margin:0 auto}
+.card{aspect-ratio:1;perspective:600px;position:relative;padding:0;background:none;box-shadow:none;border-radius:14px}
+.inner{position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .45s}
+.card.flipped .inner,.card.matched .inner{transform:rotateY(180deg)}
+.face{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:clamp(1.6rem,9vw,2.8rem);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.front{background:linear-gradient(135deg,#7b2ff7,#f107a3);color:#fff}
+.back{background:var(--card);transform:rotateY(180deg)}
+.card.matched .back{background:#bbf7d0;animation:pop .5s}
+@keyframes pop{50%{transform:rotateY(180deg) scale(1.15)}}
+#modal{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,10,40,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.box{background:var(--card);border-radius:22px;padding:22px;text-align:center;max-width:340px;width:100%;animation:pop2 .4s}
+@keyframes pop2{from{transform:scale(.6);opacity:0}}
+#stars{font-size:2.4rem}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.conf{position:fixed;top:-30px;font-size:26px;pointer-events:none;z-index:20;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
+
+.power{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 10px;font-weight:700;flex-wrap:wrap}
+.power button{padding:6px 12px}
+#combo{color:#e11d48}
+.card.glow .front{box-shadow:0 0 0 4px #ffd60a,0 0 18px #ffd60a;animation:glowp .5s infinite alternate}
+@keyframes glowp{to{transform:scale(1.1)}}
+@media (min-width:700px){
+  #app{max-width:900px}
+  h1{font-size:1.8rem}
+  #levels{grid-template-columns:repeat(10,1fr)}
+  #levels button{font-size:1.3rem}
+}
+@media (max-height:520px){#app{padding-top:6px}h1{font-size:1.1rem;margin:2px 0}}
