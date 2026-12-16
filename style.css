@@ -45,3 +45,4 @@ button:active{transform:translateY(2px);box-shadow:none}
   #levels button{font-size:1.3rem}
 }
 @media (max-height:520px){#app{padding-top:6px}h1{font-size:1.1rem;margin:2px 0}}
+#note{flex-basis:100%;text-align:center;color:#e11d48;font-size:.9rem}

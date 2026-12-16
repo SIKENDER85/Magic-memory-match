@@ -10,22 +10,26 @@
   var ICON = ['🐶', '🍎', '🚗', '⭐'];
 
   var T = {
-    hi: { title:'Magic Memory Match', choose:'Level chuno (50 level)', level:'Level', moves:'Chaal',
+    hi: { title:'Magic Memory Match', choose:'Level chuno (100 level)', level:'Level', moves:'Chaal', triple:'Is level mein 3 same cards milao! ×3',
           win:'Shabaash! 🎉', info:'Aapne {m} chaal mein poora kiya', next:'Agla ▶', again:'Phir se ↻', menu:'Menu ☰',
-          done:'Saare 50 level poore! 🏆' },
-    en: { title:'Magic Memory Match', choose:'Choose a level (50 levels)', level:'Level', moves:'Moves',
+          done:'Saare 100 level poore! 🏆' },
+    en: { title:'Magic Memory Match', choose:'Choose a level (100 levels)', level:'Level', moves:'Moves', triple:'Match 3 identical cards! ×3',
           win:'Well done! 🎉', info:'You finished in {m} moves', next:'Next ▶', again:'Again ↻', menu:'Menu ☰',
-          done:'All 50 levels complete! 🏆' }
+          done:'All 100 levels complete! 🏆' }
   };
 
   var S = { unlocked: 1, stars: [], lang: 'hi', sound: true, coins: 10 };
   try { var raw = localStorage.getItem('mmm-save2'); if (raw) { var o = JSON.parse(raw); for (var k in o) S[k] = o[k]; } } catch (e) {}
   function save() { try { localStorage.setItem('mmm-save2', JSON.stringify(S)); } catch (e) {} }
 
+  var lastDone = -1;
+  for (var q = 0; q < S.stars.length; q++) if (S.stars[q]) lastDone = q;
+  S.unlocked = Math.min(LEVELS.length, Math.max(S.unlocked, lastDone + 2));
+
   function $(id) { return document.getElementById(id); }
   function tr(k) { return T[S.lang][k]; }
 
-  var board = $('board'), first = null, lock = false, moves = 0, matched = 0, cur = 0, runId = 0, combo = 0, rows = 1, curCols = 2;
+  var board = $('board'), first = null, lock = false, moves = 0, matched = 0, cur = 0, runId = 0, combo = 0, rows = 1, curCols = 2, sel = [];
 
   // ---- sound ----
   var ac = null;
@@ -85,7 +89,7 @@
 
   // ---- game ----
   function updateBar() {
-    $('lvl').textContent = tr('level') + ' ' + (cur + 1) + '/' + LEVELS.length + ' ' + ICON[LEVELS[cur].theme];
+    $('lvl').textContent = tr('level') + ' ' + (cur + 1) + '/' + LEVELS.length + ' ' + ICON[LEVELS[cur].theme] + (LEVELS[cur].group === 3 ? ' ×3' : '');
     $('moves').textContent = tr('moves') + ': ' + moves;
     $('coins').textContent = '🪙 ' + S.coins;
     $('combo').textContent = combo > 1 ? '🔥 x' + combo : '';
@@ -98,11 +102,14 @@
   window.addEventListener('resize', fitBoard);
 
   function startLevel(i) {
-    cur = i; moves = 0; matched = 0; first = null; lock = false; combo = 0;
+    cur = i; moves = 0; matched = 0; first = null; lock = false; combo = 0; sel = [];
     var id = ++runId, L = LEVELS[i];
     $('modal').hidden = true;
     var pool = shuffle(THEMES[L.theme].slice()).slice(0, L.pairs);
-    var deck = shuffle(pool.concat(pool));
+    var g = L.group || 2, deck = [];
+    pool.forEach(function (e) { for (var c = 0; c < g; c++) deck.push(e); });
+    shuffle(deck);
+    $('note').textContent = g === 3 ? tr('triple') : '';
     board.style.gridTemplateColumns = 'repeat(' + L.cols + ',1fr)';
     board.style.gap = L.cols >= 6 ? '6px' : '10px';
     rows = Math.ceil(deck.length / L.cols); curCols = L.cols; fitBoard();
@@ -130,25 +137,33 @@
 
   function onCard(b) {
     if (lock || b.classList.contains('flipped') || b.classList.contains('matched')) return;
+    var g = LEVELS[cur].group || 2;
     b.classList.add('flipped'); beep(520, .08);
-    if (!first) { first = b; return; }
+    sel.push(b);
+    if (sel.length < g) return;
     moves++; updateBar();
-    if (first.getAttribute('data-e') === b.getAttribute('data-e')) {
-      first.classList.add('matched'); b.classList.add('matched');
-      first = null; matched++; combo++;
+    var e = sel[0].getAttribute('data-e');
+    var same = sel.every(function (c) { return c.getAttribute('data-e') === e; });
+    if (same) {
+      sel.forEach(function (c) { c.classList.add('matched'); });
+      sel = []; matched++; combo++;
       S.coins += Math.min(5, combo); save();   // combo jitna bada, coins utne zyada
       beep(800 + combo * 60, .15); updateBar();
       if (matched === LEVELS[cur].pairs) setTimeout(win, 650);
     } else {
       lock = true; combo = 0; updateBar();
-      var a = first; first = null;
-      setTimeout(function () { a.classList.remove('flipped'); b.classList.remove('flipped'); lock = false; }, 750);
+      var cards = sel, id = runId; sel = [];
+      setTimeout(function () {
+        if (id !== runId) return;
+        cards.forEach(function (c) { c.classList.remove('flipped'); });
+        lock = false;
+      }, 750);
     }
   }
 
   function win() {
     var p = LEVELS[cur].pairs;
-    var f3 = p <= 6 ? 1.5 : 1.9, f2 = p <= 6 ? 2.3 : 3;
+    var g3 = LEVELS[cur].group === 3, f3 = g3 ? 2.2 : (p <= 6 ? 1.5 : 1.9), f2 = g3 ? 3.4 : (p <= 6 ? 2.3 : 3);
     var st = moves <= Math.ceil(p * f3) ? 3 : (moves <= p * f2 ? 2 : 1);
     if (!S.stars[cur] || st > S.stars[cur]) S.stars[cur] = st;
     if (cur + 2 > S.unlocked && cur + 1 < LEVELS.length) S.unlocked = cur + 2;
@@ -189,19 +204,21 @@
     if (S.coins < c) { beep(180, .15); return false; }
     S.coins -= c; save(); updateBar(); return true;
   }
-  $('btnHint').addEventListener('click', function () {   // 💡 jodi wale 2 cards chamkao
+  $('btnHint').addEventListener('click', function () {   // 💡 jodi/triple wale cards chamkao
     if (lock || $('game').hidden) return;
+    var g = LEVELS[cur].group || 2;
     var cards = [].slice.call(board.children).filter(function (c) { return !c.classList.contains('matched'); });
-    var a = first, b = null, i, j;
-    if (a) {
-      b = cards.filter(function (c) { return c !== a && c.getAttribute('data-e') === a.getAttribute('data-e'); })[0];
+    var target = null, grp = {}, k;
+    if (sel.length) {
+      var e = sel[0].getAttribute('data-e');
+      target = cards.filter(function (c) { return c.getAttribute('data-e') === e && sel.indexOf(c) < 0; });
     } else {
-      for (i = 0; i < cards.length && !b; i++) for (j = i + 1; j < cards.length; j++)
-        if (cards[i].getAttribute('data-e') === cards[j].getAttribute('data-e')) { a = cards[i]; b = cards[j]; break; }
+      cards.forEach(function (c) { k = c.getAttribute('data-e'); (grp[k] = grp[k] || []).push(c); });
+      for (k in grp) if (grp[k].length >= g) { target = grp[k]; break; }
     }
-    if (!a || !b || !spend(5)) return;
-    a.classList.add('glow'); b.classList.add('glow'); beep(700, .1);
-    setTimeout(function () { a.classList.remove('glow'); b.classList.remove('glow'); }, 1800);
+    if (!target || !target.length || !spend(5)) return;
+    target.forEach(function (c) { c.classList.add('glow'); }); beep(700, .1);
+    setTimeout(function () { target.forEach(function (c) { c.classList.remove('glow'); }); }, 1800);
   });
   $('btnPeek').addEventListener('click', function () {   // 👁 sab cards thodi der dikhao
     if (lock || $('game').hidden) return;
