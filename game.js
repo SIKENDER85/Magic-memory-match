@@ -28,16 +28,25 @@
     matchN:['{n} एक जैसे कार्ड मिलाओ! ×{n}','Match {n} identical cards! ×{n}','{n} same cards milao! ×{n}'],
     win:['शाबाश! 🎉','Well done! 🎉','Shabaash! 🎉'], info:['आपने {m} चाल में पूरा किया','You finished in {m} moves','Aapne {m} chaal mein poora kiya'],
     next:['अगला ▶','Next ▶','Agla ▶'], again:['फिर से ↻','Again ↻','Phir se ↻'], tolevels:['लेवल ☰','Levels ☰','Levels ☰'],
-    adbtn:['💖 हमें सपोर्ट करें (विज्ञापन)','💖 Support us (Ad)','💖 Humein support karo (Ad)'], adtitle:['विज्ञापन','Advertisement','Vigyapan (Ad)'],
+    adbtn:['📺 स्पॉन्सर देखो (विज्ञापन)','📺 See sponsor (Ad)','📺 Sponsor dekho (Ad)'], adtitle:['विज्ञापन','Advertisement','Vigyapan (Ad)'],
     adtext:['यह एक स्पॉन्सर लिंक है जो नए टैब में खुलेगा। बच्चे बड़ों से पूछकर ही खोलें।','This is a sponsor link that opens in a new tab. Kids, please ask a grown-up first.','Ye ek sponsor ka link hai jo naye tab mein khulega. Bacche bade ki ijazat se hi kholen.'],
     adgo:['खोलो ↗','Open ↗','Kholo ↗'], adno:['नहीं','No','Nahi'],
     settings:['⚙️ सेटिंग्स','⚙️ Settings','⚙️ Settings'], lang:['भाषा','Language','Bhasha'], theme:['थीम','Theme','Theme'],
     sound:['आवाज़','Sound','Awaaz'], close:['बंद करो','Close','Band karo'],
     th_sunset:['सूर्यास्त','Sunset','Sunset'], th_ocean:['समुद्र','Ocean','Ocean'], th_forest:['जंगल','Forest','Forest'],
-    th_candy:['कैंडी','Candy','Candy'], th_night:['रात','Night','Night'], th_gold:['सोना','Gold','Gold']
+    th_candy:['कैंडी','Candy','Candy'], th_night:['रात','Night','Night'], th_gold:['सोना','Gold','Gold'],
+    brk1:['स्पॉन्सर ब्रेक','Sponsor break','Sponsor break'], event:['🎪 आज का इवेंट','🎪 Event of the Day','🎪 Aaj ka event'],
+    ev_weekend:['🎉 वीकेंड धमाका: सारे कॉइन ×2!','🎉 Weekend Bonanza: all coins ×2!','🎉 Weekend dhamaka: saare coins ×2!'],
+    ev_combo:['🔥 कॉम्बो मेनिया: कॉम्बो कॉइन ×2!','🔥 Combo Mania: combo coins ×2!','🔥 Combo Mania: combo coins ×2!'],
+    ev_star:['⭐ स्टार रश: स्टार बोनस ×2!','⭐ Star Rush: star bonus ×2!','⭐ Star Rush: star bonus ×2!'],
+    ev_none:['🍀 आज लकी स्पिन ज़रूर घुमाओ!','🍀 Try the Lucky Spin today!','🍀 Aaj Lucky Spin zaroor ghumao!'],
+    spinT:['🎡 लकी स्पिन','🎡 Lucky Spin','🎡 Lucky Spin'], spinGo:['घुमाओ!','Spin!','Ghumao!'],
+    spinDone:['🎡 कल फिर आना','🎡 Come back tomorrow','🎡 Kal phir aana'], spinWin:['आपने 🪙{c} जीते!','You won 🪙{c}!','Aapne 🪙{c} jeete!'],
+    weekly:['🏆 साप्ताहिक लक्ष्य: {n} लेवल जीतो','🏆 Weekly Goal: win {n} levels','🏆 Weekly goal: {n} level jeeto'],
+    chest:['🎁 5 लेवल पूरे! चेस्ट: 🪙{c}','🎁 5 levels done! Chest: 🪙{c}','🎁 5 level poore! Chest: 🪙{c}']
   };
 
-  var S = { unlocked: 1, stars: [], lang: 'hg', sound: true, coins: 10, theme: 'sunset', dl: { last: '', streak: 0 }, mis: null };
+  var S = { unlocked: 1, stars: [], lang: 'hg', sound: true, coins: 10, theme: 'sunset', dl: { last: '', streak: 0 }, mis: null, wk: null, spin: '', done: 0 };
   try { var raw = localStorage.getItem('mmm-save2'); if (raw) { var o = JSON.parse(raw); for (var k in o) S[k] = o[k]; } } catch (e) {}
   if (!S.v) { if (S.lang === 'hi') S.lang = 'hg'; S.v = 4; }        // purana 'hi' = Hinglish tha
   var lastDone = -1;
@@ -57,7 +66,7 @@
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   var ADS = W.ADS_ENABLED === true && /^https:\/\//.test(W.SMARTLINK_URL || '');
-  var board = $('board'), sel = [], lock = false, moves = 0, matched = 0, cur = 0, runId = 0, combo = 0, rows = 1, curCols = 2, scr = 'home', railFrom = null, brkTimer = null, brkNext = null;
+  var board = $('board'), sel = [], lock = false, moves = 0, matched = 0, cur = 0, runId = 0, combo = 0, rows = 1, curCols = 2, scr = 'home', railFrom = null, brkTimer = null, brkNext = null, pendingBreak = false, retryBreak = false;
 
   // ---- sound ----
   var ac = null;
@@ -166,16 +175,66 @@
     var n = ADS ? rnd(W.AD_BREAKS_MIN || 1, W.AD_BREAKS_MAX || 3) : 0;   // 1 se 3 sponsor break
     runBreaks(1, n, function () { m.st = 1; save(); renderMissions(); beep(660, .15); });
   }
-  function runBreaks(i, n, done) {
+  function runBreaks(i, n, done, solo) {
     if (i > n) { done(); return; }
-    var s = W.AD_BREAK_SECONDS || 5;
-    $('brk').hidden = false; $('brkT').textContent = tr('brk', { i: i, n: n });
+    var s = solo ? (W.AD_INTERSTITIAL_SECONDS || 3) : (W.AD_BREAK_SECONDS || 5);
+    $('brk').hidden = false; $('brkNo').hidden = !!solo;
+    $('brkT').textContent = solo ? tr('brk1') : tr('brk', { i: i, n: n });
     function tick() { $('brkW').textContent = s > 0 ? tr('wait', { s: s }) : ''; $('brkGo').disabled = s > 0; }
     tick(); clearInterval(brkTimer);
     brkTimer = setInterval(function () { if (s > 0) { s--; tick(); } if (s <= 0) clearInterval(brkTimer); }, 1000);
     brkNext = function () { $('brk').hidden = true; runBreaks(i + 1, n, done); };
   }
-  function renderHome() { renderDaily(); renderMissions(); }
+  function renderHome() { renderEvent(); renderDaily(); renderWeekly(); renderSpin(); renderMissions(); }
+
+  // ---- event, weekly goal, lucky spin ----
+  var PR = [5, 10, 15, 20, 30, 50], PW = [30, 25, 20, 15, 7, 3], wheelRot = 0, spinning = false;
+  function evt() { var d = new Date().getDay(); return d === 0 || d === 6 ? 'weekend' : d === 3 ? 'combo' : d === 5 ? 'star' : 'none'; }
+  function gain(n, kind) { var e = evt(); return (e === 'weekend' || (e === 'combo' && kind === 'combo') || (e === 'star' && kind === 'star')) ? n * 2 : n; }
+  function renderEvent() { $('event').innerHTML = '<b>' + tr('event') + '</b><div>' + tr('ev_' + evt()) + '</div>'; }
+  function wkData() {
+    var d = new Date(), m = new Date(d.getTime() - ((d.getDay() + 6) % 7) * 864e5);
+    var k = m.getFullYear() + '-' + (m.getMonth() + 1) + '-' + m.getDate();
+    if (!S.wk || S.wk.k !== k) S.wk = { k: k, n: 0, c: 0 };
+    return S.wk;
+  }
+  function renderWeekly() {
+    var w = wkData(), box = $('weekly'), pc = Math.min(100, Math.round(w.n / 25 * 100));
+    box.innerHTML = '<b>' + tr('weekly', { n: 25 }) + '</b><div class="bar2"><i style="width:' + pc + '%"></i></div><small>' + Math.min(w.n, 25) + '/25 · 🪙 100</small>';
+    var b = el('button');
+    if (w.c) { b.textContent = tr('done'); b.disabled = true; }
+    else if (w.n >= 25) { b.textContent = tr('claimM', { r: 100 }); b.addEventListener('click', function () { w.c = 1; S.coins += 100; save(); updateCoins(); renderWeekly(); beep(880, .3); confetti(); }); }
+    else { b.textContent = tr('play'); b.addEventListener('click', function () { show('rail'); }); }
+    box.appendChild(b);
+  }
+  function renderSpin() {
+    var box = $('spin'), done = S.spin === ymd(0);
+    box.innerHTML = '<b>' + tr('spinT') + '</b>';
+    var b = el('button'); b.textContent = done ? tr('spinDone') : '🎡 ' + tr('spinGo');
+    b.addEventListener('click', openSpin); box.appendChild(b);
+  }
+  function openSpin() {
+    var wh = $('wheel');
+    if (!wh.children.length) PR.forEach(function (p, i) {
+      var l = el('span', 'wl'); l.textContent = '🪙' + p;
+      l.style.transform = 'rotate(' + (30 + 60 * i) + 'deg) translateY(-78px)'; wh.appendChild(l);
+    });
+    $('spinRes').textContent = ''; $('spinGo').disabled = S.spin === ymd(0) || spinning; $('spinbox').hidden = false;
+  }
+  $('spinGo').addEventListener('click', function () {
+    if (S.spin === ymd(0) || spinning) return;
+    var r = Math.random() * 100, i = 0, acc = 0;
+    for (; i < PW.length; i++) { acc += PW[i]; if (r < acc) break; }
+    i = Math.min(i, PR.length - 1);
+    spinning = true; $('spinGo').disabled = true; S.spin = ymd(0); save();
+    wheelRot = (Math.floor(wheelRot / 360) + 6) * 360 + (360 - (30 + 60 * i)) + (Math.random() * 30 - 15);
+    $('wheel').style.transform = 'rotate(' + wheelRot + 'deg)'; beep(400, .2);
+    setTimeout(function () {
+      S.coins += PR[i]; save(); updateCoins(); spinning = false;
+      $('spinRes').textContent = tr('spinWin', { c: PR[i] }); beep(880, .3); confetti(); renderSpin();
+    }, W.SPIN_MS || 3600);
+  });
+  $('spinX').addEventListener('click', function () { if (!spinning) $('spinbox').hidden = true; });
 
   // ---- level rail (infinite) ----
   function renderRail() {
@@ -253,7 +312,7 @@
     if (sel.every(function (c) { return c.getAttribute('data-e') === e; })) {
       sel.forEach(function (c) { c.classList.add('matched'); });
       sel = []; matched++; combo++;
-      S.coins += Math.min(5, combo); mp('matches', 1); mp('combo', combo, true); save();
+      S.coins += gain(Math.min(5, combo), 'combo'); mp('matches', 1); mp('combo', combo, true); save();
       beep(800 + combo * 60, .15); updateBar();
       if (matched === W.getLevel(cur).pairs) setTimeout(win, 650);
     } else {
@@ -273,9 +332,14 @@
     var st = moves <= Math.ceil(p * f3) ? 3 : (moves <= p * f2 ? 2 : 1);
     if (!S.stars[cur] || st > S.stars[cur]) S.stars[cur] = st;
     S.unlocked = Math.max(S.unlocked, cur + 2);                       // levels kabhi khatam nahi hote
-    S.coins += st * 3; mp('levels', 1); mp('stars', st); save(); updateBar();
+    var bonus = gain(st * 3, 'star'), chest = 0;
+    S.coins += bonus; S.done++; wkData().n++;
+    if (S.done % 5 === 0) { chest = rnd(20, 40); S.coins += chest; }          // har 5 level par chest (khelne ka inaam)
+    retryBreak = ADS && W.AD_ON_RETRY !== false && st < 3;                    // 3 star se kam: "Phir se" se pehle sponsor break
+    pendingBreak = ADS && S.done % (W.AD_EVERY_LEVELS || 5) === 0;             // har 5 level par sponsor break
+    mp('levels', 1); mp('stars', st); save(); updateBar();
     $('stars').textContent = '⭐'.repeat(st) + '☆'.repeat(3 - st);
-    $('winInfo').textContent = tr('info', { m: moves }) + '  🪙 +' + (st * 3);
+    $('winInfo').textContent = tr('info', { m: moves }) + '  🪙 +' + bonus + (chest ? '\n' + tr('chest', { c: chest }) : '');
     $('modal').hidden = false;
     beep(660, .15); setTimeout(function () { beep(880, .2); }, 160); setTimeout(function () { beep(1100, .3); }, 340);
     confetti();
@@ -286,7 +350,11 @@
   if (ADS) { $('btnAd').hidden = false; $('btnAd2').hidden = false; } else { $('brkAd').hidden = true; }
   ['btnAd', 'btnAd2', 'brkAd'].forEach(function (id) { $(id).addEventListener('click', adAsk); });
   $('adNo').addEventListener('click', function () { $('adbox').hidden = true; });
-  $('adGo').addEventListener('click', function () { $('adbox').hidden = true; W.open(W.SMARTLINK_URL, '_blank', 'noopener,noreferrer'); });
+  $('adGo').addEventListener('click', function () {
+    $('adbox').hidden = true;
+    var C = W.Capacitor, B = C && C.Plugins && C.Plugins.Browser;   // Android app mein Chrome tab mein khulta hai
+    if (B) B.open({ url: W.SMARTLINK_URL }); else W.open(W.SMARTLINK_URL, '_blank', 'noopener,noreferrer');
+  });
   $('brkGo').addEventListener('click', function () { if (!$('brkGo').disabled && brkNext) brkNext(); });
   $('brkNo').addEventListener('click', function () { clearInterval(brkTimer); $('brk').hidden = true; });
 
@@ -321,9 +389,17 @@
   $('btnHome').addEventListener('click', function () { runId++; $('modal').hidden = true; show('home'); });
   $('btnPlay').addEventListener('click', function () { show('rail'); });
   $('btnBack').addEventListener('click', function () { runId++; show('rail'); });
-  $('btnLv').addEventListener('click', function () { $('modal').hidden = true; show('rail'); });
-  $('btnAgain').addEventListener('click', function () { startLevel(cur); });
-  $('btnNext').addEventListener('click', function () { startLevel(cur + 1); });
+  function go(fn) {                                   // har 5 level ke baad pehle sponsor break
+    if (pendingBreak) { pendingBreak = false; $('modal').hidden = true; runBreaks(1, 1, fn, true); } else fn();
+  }
+  $('btnLv').addEventListener('click', function () { go(function () { $('modal').hidden = true; show('rail'); }); });
+  $('btnAgain').addEventListener('click', function () {
+    var fn = function () { startLevel(cur); };
+    if (pendingBreak) go(fn);                                                   // 5 level wala break already hai
+    else if (retryBreak) { retryBreak = false; $('modal').hidden = true; runBreaks(1, 1, fn, true); }
+    else fn();
+  });
+  $('btnNext').addEventListener('click', function () { go(function () { startLevel(cur + 1); }); });
   $('btnSet').addEventListener('click', function () { renderSet(); $('setbox').hidden = false; });
   $('setX').addEventListener('click', function () { $('setbox').hidden = true; });
   $('btnSnd').addEventListener('click', function () { S.sound = !S.sound; save(); renderSet(); });

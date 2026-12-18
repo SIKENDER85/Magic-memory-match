@@ -52,7 +52,14 @@ button:disabled{opacity:.5;cursor:default}
 .seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.seg button.on{outline:3px solid #ffd60a}
 .seg button.sw{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);font-size:.8rem;padding:10px 8px}
 .adwrap{text-align:center;margin:32px 0 8px;padding-top:16px;border-top:1px dashed rgba(127,127,127,.4)}
-.adbtn{background:transparent;color:inherit;border:2px dashed currentColor;box-shadow:none;font-size:.8rem;padding:6px 12px;opacity:.85}
+.adbtn{background:linear-gradient(135deg,#ffb703,#ff7a00);color:#3b1d00;border:0;box-shadow:0 3px 0 rgba(0,0,0,.2);font-size:.95rem;padding:10px 16px}
 .conf{position:fixed;top:-30px;font-size:26px;pointer-events:none;z-index:60;animation:fall 2.6s linear forwards}
 @keyframes fall{to{transform:translateY(115vh) rotate(360deg)}}
 @media (max-height:520px){#app{padding-top:4px}}
+#spinbox{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(20,10,40,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10;overflow:auto}
+.ev{background:linear-gradient(135deg,var(--f1),var(--f2));color:#fff}.ev b{display:block;margin-bottom:4px}
+#wheelwrap{position:relative;width:240px;margin:6px auto}
+#wheel{position:relative;width:220px;height:220px;margin:14px auto 0;border-radius:50%;border:6px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);background:conic-gradient(#ff5d73 0 60deg,#ffb703 0 120deg,#4cc9f0 0 180deg,#4ade80 0 240deg,#b388ff 0 300deg,#ff8fab 0 360deg);transition:transform 3.5s cubic-bezier(.17,.67,.2,1)}
+.wl{position:absolute;left:50%;top:50%;margin:-10px 0 0 -22px;width:44px;text-align:center;font-weight:800;font-size:.85rem;color:#222}
+#pointer{position:absolute;top:-8px;left:50%;margin-left:-12px;font-size:1.8rem;color:#e11d48;z-index:2}
+#winInfo{white-space:pre-line}#spinRes{min-height:1.4em;font-weight:800}

@@ -17,7 +17,10 @@
 
   <section id="home" hidden>
     <button id="btnPlay" class="big" data-i="play"></button>
+    <div id="event" class="panel ev"></div>
     <div id="daily" class="panel"></div>
+    <div id="weekly" class="panel"></div>
+    <div id="spin" class="panel"></div>
     <h3 data-i="missions"></h3>
     <div id="mlist"></div>
     <p class="adwrap"><button id="btnAd" class="adbtn" data-i="adbtn" hidden></button></p>
@@ -57,6 +60,12 @@
     <h4 data-i="theme"></h4><div id="setTheme" class="seg"></div>
     <h4 data-i="sound"></h4><button id="btnSnd"></button>
     <div class="row"><button id="setX" data-i="close"></button></div>
+  </div></div>
+  <div id="spinbox" hidden><div class="box">
+    <h2 data-i="spinT"></h2>
+    <div id="wheelwrap"><div id="pointer">▼</div><div id="wheel"></div></div>
+    <p id="spinRes"></p>
+    <div class="row"><button id="spinGo" data-i="spinGo"></button><button id="spinX" data-i="close"></button></div>
   </div></div>
 </main>
 <script src="config.js"></script>
