@@ -3,51 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Magic Memory Match</title>
+<title>SK Games - Magic Memory Match</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="app">
+<div id="splash"><div class="logo">🎮</div><h1>SK Games</h1><p>Magic Memory Match</p></div>
+<main id="app" hidden>
   <header>
-    <h1 data-i="title"></h1>
-    <div class="tools">
-      <button id="btnSound" aria-label="sound">🔊</button>
-      <button id="btnLang" aria-label="language">EN</button>
-    </div>
+    <button id="btnHome" aria-label="home">🏠</button>
+    <span id="coins"></span>
+    <button id="btnSet" aria-label="settings">⚙️</button>
   </header>
 
-  <section id="menu">
-    <p class="hint" data-i="choose"></p>
-    <div id="levels"></div>
+  <section id="home" hidden>
+    <button id="btnPlay" class="big" data-i="play"></button>
+    <div id="daily" class="panel"></div>
+    <h3 data-i="missions"></h3>
+    <div id="mlist"></div>
+    <p class="adwrap"><button id="btnAd" class="adbtn" data-i="adbtn" hidden></button></p>
   </section>
 
+  <section id="rail" hidden><div id="railbox"></div></section>
+
   <section id="game" hidden>
-    <div class="bar">
-      <button id="btnBack" aria-label="back">⬅</button>
-      <span id="lvl"></span>
-      <span id="moves"></span>
-    </div>
+    <div class="bar"><button id="btnBack">⬅</button><span id="lvl"></span><span id="moves"></span></div>
     <div class="power">
       <button id="btnHint" title="Hint">💡 5🪙</button>
       <button id="btnPeek" title="Peek">👁 10🪙</button>
-      <span id="coins"></span><span id="combo"></span><span id="note"></span>
+      <span id="combo"></span><span id="note"></span>
     </div>
     <div id="board"></div>
   </section>
 
-  <div id="modal" hidden>
-    <div class="box">
-      <div id="stars"></div>
-      <h2 data-i="win"></h2>
-      <p id="winInfo"></p>
-      <div class="row">
-        <button id="btnNext"></button>
-        <button id="btnAgain"></button>
-        <button id="btnMenu"></button>
-      </div>
-    </div>
-  </div>
+  <div id="modal" hidden><div class="box">
+    <div id="stars"></div><h2 data-i="win"></h2><p id="winInfo"></p>
+    <div class="row"><button id="btnNext" data-i="next"></button><button id="btnAgain" data-i="again"></button><button id="btnLv" data-i="tolevels"></button></div>
+    <p class="adwrap"><button id="btnAd2" class="adbtn" data-i="adbtn" hidden></button></p>
+  </div></div>
+
+  <div id="brk" hidden><div class="box">
+    <h2 id="brkT"></h2><p id="brkW"></p>
+    <div class="row"><button id="brkAd" class="adbtn" data-i="adbtn"></button><button id="brkGo" data-i="cont"></button><button id="brkNo" data-i="cancel"></button></div>
+  </div></div>
+
+  <div id="adbox" hidden><div class="box">
+    <h2 data-i="adtitle"></h2><p data-i="adtext"></p>
+    <div class="row"><button id="adGo" data-i="adgo"></button><button id="adNo" data-i="adno"></button></div>
+  </div></div>
+
+  <div id="setbox" hidden><div class="box">
+    <h2 data-i="settings"></h2>
+    <h4 data-i="lang"></h4><div id="setLang" class="seg"></div>
+    <h4 data-i="theme"></h4><div id="setTheme" class="seg"></div>
+    <h4 data-i="sound"></h4><button id="btnSnd"></button>
+    <div class="row"><button id="setX" data-i="close"></button></div>
+  </div></div>
 </main>
+<script src="config.js"></script>
 <script src="levels.js"></script>
 <script src="game.js"></script>
 </body>

@@ -1,19 +1,15 @@
-Magic Memory Match (50 levels)
-==============================
-Chalane ka tareeka: index.html ko double-click karke browser mein kholo. Internet ki zaroorat nahi.
+SK Games - Magic Memory Match (v4)
+==================================
+Chalane ka tareeka: index.html ko double-click karke browser mein kholo.
 
-Game files (GitHub par yahi 5 files root mein rakho):
-  index.html  - page ka dhaancha
-  style.css   - rang, animation aur desktop layout
-  levels.js   - 50 levels ki list
-  game.js     - game ka logic, coins, combo, hint/peek power-ups, bhasha, sound
-  README.txt  - ye file
+GitHub par in 6 files ko upload karo (purani files replace ho jayengi):
+  index.html, style.css, levels.js, game.js, config.js, README.txt
 
-poki-thumbnails/ - Poki ke liye 2 static thumbnail (GitHub par daalna zaroori nahi).
+Kya hai:
+  - SK Games splash -> Home screen
+  - Daily login reward (7 din ka cycle) aur roz 3 naye missions
+  - Levels rail (kabhi khatam nahi hote), 3 bhasha (Hindi, English, Hinglish), 6 theme
+  - Aapki purani progress (stars, levels, coins) bachi rehti hai
 
-Naya kya hai:
-  - Combo: lagatar sahi jodi par coins badhte hain (x2, x3 ...)
-  - 💡 Hint (5 coins): ek jodi chamakti hai
-  - 👁 Peek (10 coins): sab cards 1 second ke liye dikhte hain
-  - Level jeetne par stars ke hisaab se bonus coins
-  - Bade screen (desktop) par board screen mein fit hota hai
+config.js mein sponsor link aur mission ke sponsor break ki settings hain
+(ADS_ENABLED, AD_BREAKS_MIN, AD_BREAKS_MAX, AD_BREAK_SECONDS).
